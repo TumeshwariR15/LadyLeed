@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Check a SaarthiSeva ID{% endblock %}
+{% block page %}verify{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap narrow"><h1>ID check</h1></div></section>
+<div class="wrap narrow">
+  <div class="verdict {{ 'verdict-ok' if valid else 'verdict-no' }}" role="status">
+    <p class="verdict-word">{{ 'Valid and certified' if valid else 'Not valid' }}</p>
+    <p class="verdict-name">{{ name }} ({{ card_no }})</p>
+    {% if valid %}
+      <ul class="plain">
+        {% for c in certs %}<li>{{ TRACKS[c.track] }}, valid until {{ c.expires_at.strftime('%d %b %Y') }}</li>{% endfor %}
+      </ul>
+    {% else %}
+      <p>This person is not currently certified for duty. Please contact the issuing authority.</p>
+    {% endif %}
+  </div>
+  <p class="fine">This page confirms certification only. Always compare the person with their original photo ID.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ d.title }}{% endblock %}
+{% block page %}duty{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><h1>{{ d.title }}</h1>
+  <p class="lead">{{ TRACKS[d.track] }}, {{ d.district }}, {{ d.state }}. {{ d.start_date.strftime('%d %b') }} to {{ d.end_date.strftime('%d %b %Y') }}. {{ left }} of {{ d.slots }} places still open.</p></div></section>
+<div class="wrap stack">
+
+  <section>
+    <h2>Applicants</h2>
+    {% set applied = people|selectattr('status', 'equalto', 'applied')|list %}
+    {% if not applied %}<p class="muted">No one is waiting for a decision.</p>{% else %}
+    <form method="post" action="{{ url_for('official_assign', did=d.id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="table-wrap"><table>
+        <thead><tr><th><input type="checkbox" data-all aria-label="Select all"></th><th>Name</th><th>Degree</th><th>Home district</th><th>Past duties</th><th>Rating</th></tr></thead>
+        <tbody>
+        {% for p in applied %}
+          <tr><td><input type="checkbox" name="user_ids" value="{{ p.user_id }}" aria-label="Select {{ p.full_name }}"></td>
+              <td>{{ p.full_name }}</td><td>{{ p.degree_type }}, {{ p.degree_subject }}</td><td>{{ p.district }}</td>
+              <td>{{ p.past }}</td><td>{{ p.avg_rating if p.avg_rating else 'New' }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      <button class="btn btn-primary" type="submit">Assign selected</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Assigned and completed</h2>
+    {% set working = people|rejectattr('status', 'equalto', 'applied')|list %}
+    {% if not working %}<p class="muted">No one is assigned yet.</p>{% endif %}
+    <div class="rows">
+    {% for p in working %}
+      <article class="row">
+        <div class="row-main"><h3>{{ p.full_name }}</h3>
+          <p class="muted">{{ p.degree_type }}, {{ p.degree_subject }}</p>
+          {% if p.status == 'completed' %}<p><span class="chip chip-ok">Completed</span> Rated {{ p.rating }} of 5{% if p.feedback %}: {{ p.feedback }}{% endif %}</p>{% endif %}
+        </div>
+        <div class="row-side stackform">
+          {% if p.status == 'assigned' %}
+          <form method="post" action="{{ url_for('official_complete', did=d.id, uid=p.user_id) }}" class="form tight">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <label for="rating_{{ p.user_id }}">Rating</label>
+            <select id="rating_{{ p.user_id }}" name="rating" required><option value="">Rate 1 to 5</option>{% for n in (5,4,3,2,1) %}<option>{{ n }}</option>{% endfor %}</select>
+            <input name="feedback" maxlength="300" placeholder="Short feedback (optional)" aria-label="Feedback">
+            <button class="btn btn-primary btn-sm" type="submit">Mark complete</button>
+          </form>
+          {% endif %}
+          <details class="alt-upload"><summary>Report a concern</summary>
+            <form method="post" action="{{ url_for('official_report', did=d.id, uid=p.user_id) }}" class="form tight">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <textarea name="reason" rows="3" minlength="10" maxlength="500" placeholder="What happened?" aria-label="Concern" required></textarea>
+              <button class="btn btn-danger btn-sm" type="submit">Send to administrators</button>
+            </form>
+          </details>
+        </div>
+      </article>
+    {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

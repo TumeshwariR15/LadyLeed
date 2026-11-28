@@ -1,0 +1,31 @@
+{% macro field(name, label, form, errors, type='text', hint=None, attrs='') %}
+<div class="field{% if errors.get(name) %} has-error{% endif %}">
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ '' if type == 'password' else form.get(name, '') }}" {{ attrs|safe }}>
+  {% if hint %}<small class="hint">{{ hint }}</small>{% endif %}
+  {% if errors.get(name) %}<small class="err" role="alert">{{ errors[name] }}</small>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro select(name, label, options, form, errors, placeholder='Choose one') %}
+<div class="field{% if errors.get(name) %} has-error{% endif %}">
+  <label for="{{ name }}">{{ label }}</label>
+  <select id="{{ name }}" name="{{ name }}">
+    <option value="">{{ placeholder }}</option>
+    {% for o in options %}
+      {% set val = o[0] if o is not string else o %}
+      {% set txt = o[1] if o is not string else o %}
+      <option value="{{ val }}" {% if form.get(name) == val %}selected{% endif %}>{{ txt }}</option>
+    {% endfor %}
+  </select>
+  {% if errors.get(name) %}<small class="err" role="alert">{{ errors[name] }}</small>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro check(name, label_html, form, errors) %}
+<div class="field check{% if errors.get(name) %} has-error{% endif %}">
+  <input id="{{ name }}" name="{{ name }}" type="checkbox" {% if form.get(name) == 'on' %}checked{% endif %}>
+  <label for="{{ name }}">{{ label_html }}</label>
+  {% if errors.get(name) %}<small class="err" role="alert">{{ errors[name] }}</small>{% endif %}
+</div>
+{% endmacro %}

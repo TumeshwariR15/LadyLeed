@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ attempt.title }}{% endblock %}
+{% block page %}test{% endblock %}
+{% block content %}
+<div class="timerbar" data-remaining="{{ remaining }}" role="timer" aria-live="off">
+  <div class="wrap timerbar-row">
+    <span>{{ attempt.title }}</span>
+    <b data-clock>--:--</b>
+  </div>
+  <div class="timerbar-track"><span data-timebar></span></div>
+</div>
+
+<div class="wrap narrow">
+  <form id="test-form" method="post" action="{{ url_for('submit_test', attempt_id=attempt.id) }}" class="form questions">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="tab_switches" id="tab_switches" value="0">
+    <p class="notice notice-quiet">Answer all {{ questions|length }} questions. The paper submits itself when time runs out. Leaving this tab is counted and reviewed.</p>
+    {% for qn in questions %}
+    <fieldset class="question">
+      <legend><span class="qn">{{ loop.index }}</span> {{ qn.body }}</legend>
+      {% for key, text in (('a', qn.opt_a), ('b', qn.opt_b), ('c', qn.opt_c), ('d', qn.opt_d)) %}
+        <label class="option"><input type="radio" name="q{{ qn.id }}" value="{{ key }}"> <span>{{ text }}</span></label>
+      {% endfor %}
+    </fieldset>
+    {% endfor %}
+    <button class="btn btn-primary btn-lg" type="submit" data-confirm-unanswered>Submit answers</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Review {{ r.full_name }}{% endblock %}
+{% block page %}review{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap">
+  <h1>Review: {{ r.full_name }}</h1>
+  <p class="lead">Compare every detail with the documents. Approving means you are sure this person is genuine.</p>
+</div></section>
+
+<div class="wrap stack">
+  <section class="two-col">
+    <dl class="kv">
+      <div><dt>Name given</dt><dd>{{ r.full_name }}</dd></div>
+      <div><dt>Age</dt><dd>{{ r.age }} (born {{ r.dob.strftime('%d %b %Y') }})</dd></div>
+      <div><dt>Email</dt><dd>{{ r.email }} {{ '(confirmed)' if r.email_verified else '(not confirmed)' }}</dd></div>
+      <div><dt>Mobile</dt><dd>{{ r.phone }} {{ '(confirmed)' if r.phone_verified else '(not confirmed)' }}</dd></div>
+      <div><dt>Place</dt><dd>{{ r.district }}, {{ r.state }} {{ r.pincode }}</dd></div>
+      <div><dt>Degree</dt><dd>{{ r.degree_type }}, {{ r.degree_subject }}</dd></div>
+      <div><dt>University</dt><dd>{{ r.university }}, passed {{ r.passing_year }}</dd></div>
+      <div><dt>ID claimed</dt><dd>{{ ID_TYPES[r.id_type] }} ending {{ r.id_last4 }}</dd></div>
+      <div><dt>Work chosen</dt><dd>{% for t in r.tracks.split(',') %}{{ TRACKS[t] }}{{ ', ' if not loop.last }}{% endfor %}</dd></div>
+      <div><dt>Registered from</dt><dd>{{ r.registration_ip }} on {{ r.consent_at.strftime('%d %b %Y %H:%M') }} UTC</dd></div>
+    </dl>
+    <div class="docs">
+      <figure><img src="{{ url_for('admin_file', uid=r.user_id, kind='selfie') }}" alt="Selfie holding ID" data-doc>
+        <figcaption>Selfie holding ID</figcaption></figure>
+      <figure><img src="{{ url_for('admin_file', uid=r.user_id, kind='id') }}" alt="ID document" data-doc>
+        <figcaption><a href="{{ url_for('admin_file', uid=r.user_id, kind='id') }}" target="_blank" rel="noopener">ID document (open full size)</a></figcaption></figure>
+      <figure><img src="{{ url_for('admin_file', uid=r.user_id, kind='degree') }}" alt="Degree certificate" data-doc>
+        <figcaption><a href="{{ url_for('admin_file', uid=r.user_id, kind='degree') }}" target="_blank" rel="noopener">Degree certificate (open full size)</a></figcaption></figure>
+    </div>
+  </section>
+
+  <form method="post" class="form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <fieldset>
+      <legend>Checks (all four needed to approve)</legend>
+      <label class="pick"><input type="checkbox" name="c_name"> The name matches on the ID and the degree certificate</label>
+      <label class="pick"><input type="checkbox" name="c_face"> The face in the selfie matches the ID photo, and the ID is held in the selfie</label>
+      <label class="pick"><input type="checkbox" name="c_degree"> The degree is a genuine bachelor's degree from a recognised institution</label>
+      <label class="pick"><input type="checkbox" name="c_id"> The ID is genuine, in date, and the last four digits match</label>
+    </fieldset>
+    <div class="field"><label for="note">Note to the applicant (required if rejecting)</label>
+      <textarea id="note" name="note" rows="3" maxlength="500"></textarea></div>
+    <div class="actions">
+      <button class="btn btn-primary" name="decision" value="approve" type="submit">Approve</button>
+      <button class="btn btn-danger" name="decision" value="reject" type="submit">Reject and ask for new files</button>
+      <a class="btn btn-ghost" href="{{ url_for('admin_home') }}">Back</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

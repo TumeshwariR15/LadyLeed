@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Trainer{% endblock %}
+{% block page %}trainer{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><h1>Training batches</h1>
+  <p class="lead">You enrol shortlisted candidates and certify those who complete training. Certifying means you take responsibility for them.</p></div></section>
+<div class="wrap stack">
+  <section>
+    <h2>Your batches</h2>
+    {% if not trainings %}<p class="muted">You have no batches yet. Create the first one below.</p>{% endif %}
+    <div class="rows">
+    {% for t in trainings %}
+      <article class="row">
+        <div class="row-main"><h3>{{ t.title }}</h3>
+          <p class="muted">{{ TRACKS[t.track] }} at {{ t.location }} on {{ t.starts_on.strftime('%d %b %Y') }}. {{ t.enrolled }} of {{ t.capacity }} places filled.</p></div>
+        <div class="row-side"><a class="btn btn-primary" href="{{ url_for('trainer_training', tid=t.id) }}">Open</a></div>
+      </article>
+    {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h2>New batch</h2>
+    <form class="form" method="post" action="{{ url_for('trainer_create') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field"><label for="title">Batch title</label><input id="title" name="title" maxlength="150" required></div>
+      <div class="field"><label for="track">Kind of work</label>
+        <select id="track" name="track" required>{% for k, v in TRACKS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="location">Venue</label><input id="location" name="location" maxlength="150" required></div>
+      <div class="field"><label for="starts_on">Start date</label><input id="starts_on" name="starts_on" type="date" required></div>
+      <div class="field"><label for="capacity">Places</label><input id="capacity" name="capacity" type="number" min="1" max="500" value="50" required></div>
+      <button class="btn btn-primary" type="submit">Create batch</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

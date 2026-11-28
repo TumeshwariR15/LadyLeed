@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block page %}login{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="wrap narrow"><h1>Welcome back</h1></div>
+</section>
+<div class="wrap narrow">
+  <form class="form" method="post" autocomplete="on">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="username" required autofocus>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <details class="alt-upload" data-staff>
+      <summary>I am a trainer, official or administrator</summary>
+      <div class="field">
+        <label for="totp">Authenticator code</label>
+        <input id="totp" name="totp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}">
+        <small class="hint">The 6-digit code from your authenticator app.</small>
+      </div>
+    </details>
+    <button class="btn btn-primary btn-lg" type="submit">Log in</button>
+    <p class="fine">New here? <a href="{{ url_for('register') }}">Register as a graduate</a>. After five wrong attempts the account is locked for 15 minutes.</p>
+  </form>
+</div>
+{% endblock %}

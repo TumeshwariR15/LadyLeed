@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SaarthiSeva{% endblock %} - SaarthiSeva</title>
+  <meta name="description" content="SaarthiSeva connects verified graduates with election and survey duty, so teachers stay in classrooms.">
+  <meta name="theme-color" content="#2b1773">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Noto+Sans+Devanagari:wght@600&family=Public+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="{% block page %}{% endblock %}">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="{{ url_for('index') }}" aria-label="SaarthiSeva home">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2b1773"/><path d="M14 11c0 0 12-2 12 6 0 7-12 5-12 12" fill="none" stroke="#ffb400" stroke-width="4.5" stroke-linecap="round"/><circle cx="27" cy="29.5" r="3" fill="#ffb400"/></svg>
+        <span class="brand-text"><b>SaarthiSeva</b><small lang="hi">सारथी सेवा</small></span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav" type="button">Menu</button>
+      <nav id="nav" class="nav" aria-label="Main">
+        {% if current_user %}
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          {% if current_user.role == 'graduate' and current_user.status == 'verified' %}
+            <a href="{{ url_for('duties') }}">Duties</a>
+            <a href="{{ url_for('id_card') }}">My ID</a>
+          {% endif %}
+          {% if current_user.role == 'admin' %}<a href="{{ url_for('admin_audit') }}">Audit log</a>{% endif %}
+          <form method="post" action="{{ url_for('logout') }}" class="inline">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="btn btn-ghost" type="submit">Log out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('index') }}#how">How it works</a>
+          <a href="{{ url_for('index') }}#trust">Safety</a>
+          <a class="btn btn-ghost" href="{{ url_for('login') }}">Log in</a>
+          <a class="btn btn-primary" href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="wrap flashes" role="status">
+        {% for cat, msg in messages %}<p class="flash flash-{{ cat }}">{{ msg }}</p>{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main id="main">{% block content %}{% endblock %}</main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <p><b>SaarthiSeva</b> keeps classrooms open on election and survey days.</p>
+      <p>We store the last four digits of your ID, never the full number. Documents are encrypted and seen only by reviewers.</p>
+    </div>
+  </footer>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

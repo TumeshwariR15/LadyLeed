@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Verified graduates for election and survey duty{% endblock %}
+{% block page %}home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Election and survey duty, covered by verified graduates.</h1>
+      <p class="lead">SaarthiSeva registers unemployed graduates, tests them, trains them and certifies them. Teachers stay in their classrooms, students keep their syllabus, and young people earn.</p>
+      <div class="actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}">Register as a graduate</a>
+        <a class="btn btn-ghost btn-lg" href="{{ url_for('login') }}">Log in</a>
+      </div>
+      <p class="fine">Open to every bachelor's degree: BA, BSc, BCom, BTech, BCA and more.</p>
+    </div>
+
+    <div class="passport" aria-hidden="true">
+      <div class="passport-top">
+        <span class="passport-brand">SaarthiSeva</span>
+        <span class="passport-no">SS-000482</span>
+      </div>
+      <div class="passport-body">
+        <div class="avatar">AR</div>
+        <div>
+          <p class="p-name">Ananya R.</p>
+          <p class="p-line">Election duty and survey work</p>
+          <p class="p-line">Valid until 14 March</p>
+        </div>
+      </div>
+      <div class="passport-perf"></div>
+      <div class="passport-bottom">
+        <svg class="qr" viewBox="0 0 11 11"><path fill="#2b1773" d="M0 0h4v4H0zM7 0h4v4H7zM0 7h4v4H0zM5 1h1v1H5zM5 3h1v2H5zM7 5h2v1H7zM10 5h1v2h-1zM6 6h1v2H6zM8 7h2v1H8zM8 9h1v2H8zM5 9h2v1H5zM10 9h1v2h-1z"/><path fill="#fff" d="M1 1h2v2H1zM8 1h2v2H8zM1 8h2v2H1z"/></svg>
+        <p>Scan to confirm this person is certified.</p>
+      </div>
+      <div class="stamp">Certified</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap split">
+    <div class="split-head">
+      <h2>From registration to duty, in seven checked steps</h2>
+      <p>Nobody skips a step. Each one leaves a record that an administrator can read.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Register</h3><p>Create an account with your ID, degree certificate and a selfie holding your ID.</p></li>
+      <li><h3>Verify</h3><p>Codes go to your email and mobile. A reviewer then checks every document by hand.</p></li>
+      <li><h3>Test</h3><p>A timed paper for the work you chose. Every attempt draws different questions.</p></li>
+      <li><h3>Train</h3><p>Top scorers are shortlisted and trained by an authorised trainer.</p></li>
+      <li><h3>Certify</h3><p>The trainer signs off and takes responsibility. You receive a digital ID with a QR code.</p></li>
+      <li><h3>Deploy</h3><p>Officials post duties. Certified graduates apply and are assigned.</p></li>
+      <li><h3>Review</h3><p>Officials rate each duty. Concerns go to administrators, and you can appeal in writing.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="trust" id="trust">
+  <div class="wrap split">
+    <div class="split-head">
+      <h2>Only real people get through</h2>
+      <p>Registration stays strict so that every certified graduate is who they say they are.</p>
+    </div>
+    <dl class="facts">
+      <div><dt>One person, one account</dt><dd>ID and degree numbers are stored as keyed hashes. The same ID or degree cannot register twice.</dd></div>
+      <div><dt>People check the papers</dt><dd>An administrator compares your selfie, ID and degree before you can take any test.</dd></div>
+      <div><dt>Two codes, two channels</dt><dd>Your email and your mobile number must both be confirmed. Codes expire in ten minutes and lock after five wrong tries.</dd></div>
+      <div><dt>Locked down by design</dt><dd>Documents are encrypted on disk, passwords are hashed, staff sign in with an authenticator code, and every sensitive action is logged.</dd></div>
+      <div><dt>Fair removal</dt><dd>Suspicious accounts are removed after review. The person can write an appeal, and an administrator decides.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="band band-soft">
+  <div class="wrap split">
+    <div class="split-head"><h2>Who gains</h2></div>
+    <div class="gains">
+      <p><b>Graduates</b> earn a daily honorarium and a certified record they can carry to the next duty.</p>
+      <p><b>Teachers</b> return to teaching instead of leaving for weeks of polling and survey work.</p>
+      <p><b>Students</b> keep their lessons, and officials get trained, accountable staff.</p>
+    </div>
+  </div>
+</section>
+
+<section class="closing">
+  <div class="wrap closing-row">
+    <h2>{{ stats.verified or 0 }} verified graduates and counting.</h2>
+    <p>{{ stats.certified or 0 }} are certified for duty, and {{ stats.duties or 0 }} duties have been completed.</p>
+    <a class="btn btn-accent btn-lg" href="{{ url_for('register') }}">Start your registration</a>
+  </div>
+</section>
+{% endblock %}

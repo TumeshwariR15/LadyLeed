@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Administration{% endblock %}
+{% block page %}admin{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap">
+  <h1>Administration</h1>
+  <p class="lead">{{ counts.review or 0 }} awaiting review, {{ counts.verified or 0 }} verified, {{ counts.removed or 0 }} removed or suspended.</p>
+</div></section>
+
+<div class="wrap stack">
+  <section>
+    <h2>Documents to review</h2>
+    {% if not queue %}<p class="muted">Nothing waiting. All registrations are reviewed.</p>{% endif %}
+    <div class="table-wrap"><table>
+      {% if queue %}<thead><tr><th>Applicant</th><th>Degree</th><th>State</th><th>Registered</th><th></th></tr></thead>{% endif %}
+      <tbody>
+      {% for r in queue %}
+        <tr><td>{{ r.full_name }}</td><td>{{ r.degree_type }}</td><td>{{ r.state }}</td>
+            <td>{{ r.created_at.strftime('%d %b %H:%M') }}</td>
+            <td><a class="btn btn-primary btn-sm" href="{{ url_for('admin_review', uid=r.id) }}">Review</a></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Shortlist for training</h2>
+    <p class="muted">Pick the top scorers who passed and are verified. Ties go to whoever passed first.</p>
+    <div class="rows">
+    {% for t in tests %}
+      <form class="row" method="post" action="{{ url_for('admin_select') }}" data-confirm="Shortlist these candidates? This cannot be undone here.">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="test_id" value="{{ t.id }}">
+        <div class="row-main"><h3>{{ t.title }}</h3>
+          <p class="muted">{{ t.passed }} people passed, {{ t.selected }} already shortlisted.</p></div>
+        <div class="row-side inline-fields">
+          <label for="top_n_{{ t.id }}">Shortlist the top</label>
+          <input id="top_n_{{ t.id }}" name="top_n" type="number" min="1" max="500" value="100" required>
+          <button class="btn btn-primary" type="submit">Shortlist</button>
+        </div>
+      </form>
+    {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h2>Concerns waiting for a decision</h2>
+    {% if not flags %}<p class="muted">No open concerns.</p>{% endif %}
+    <div class="rows">
+    {% for f in flags %}
+      <article class="row">
+        <div class="row-main"><h3>{{ f.full_name }}</h3>
+          <p>{{ f.reason }}</p>
+          <p class="muted">Raised by {{ f.raised_name or 'the system' }} on {{ f.created_at.strftime('%d %b %Y') }}.</p></div>
+        <div class="row-side">
+          {% for act, label, cls in (('remove', 'Remove account', 'btn-danger'), ('clear', 'No action', 'btn-ghost')) %}
+          <form method="post" action="{{ url_for('admin_flag', flag_id=f.id) }}" data-confirm="{{ label }}?">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="{{ act }}">
+            <button class="btn {{ cls }} btn-sm" type="submit">{{ label }}</button>
+          </form>
+          {% endfor %}
+        </div>
+      </article>
+    {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h2>Appeals</h2>
+    {% if not appeals %}<p class="muted">No appeals waiting.</p>{% endif %}
+    <div class="rows">
+    {% for f in appeals %}
+      <article class="row">
+        <div class="row-main"><h3>{{ f.full_name }}</h3>
+          <p><b>Removed for:</b> {{ f.reason }}</p>
+          <p><b>Their appeal:</b> {{ f.appeal_text }}</p></div>
+        <div class="row-side">
+          {% for act, label, cls in (('grant', 'Reinstate', 'btn-primary'), ('uphold', 'Uphold removal', 'btn-danger')) %}
+          <form method="post" action="{{ url_for('admin_flag', flag_id=f.id) }}" data-confirm="{{ label }}?">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="{{ act }}">
+            <button class="btn {{ cls }} btn-sm" type="submit">{{ label }}</button>
+          </form>
+          {% endfor %}
+        </div>
+      </article>
+    {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page %}error{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap narrow">
+  <h1>{{ title }}</h1>
+  <p class="lead">{{ text }}</p>
+  <p class="fine">Error {{ code }}</p>
+  <a class="btn btn-primary" href="{{ url_for('index') }}">Back to the home page</a>
+</div></section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Duties{% endblock %}
+{% block page %}official{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><h1>Your duties</h1>
+  <p class="lead">Post a requirement. Only certified graduates whose degree and age match can apply.</p></div></section>
+<div class="wrap stack">
+  <section>
+    <h2>Posted duties</h2>
+    {% if not duties %}<p class="muted">You have not posted a duty yet.</p>{% endif %}
+    <div class="rows">
+    {% for d in duties %}
+      <article class="row">
+        <div class="row-main"><h3>{{ d.title }}</h3>
+          <p class="muted">{{ TRACKS[d.track] }}, {{ d.district }}, {{ d.state }}. {{ d.start_date.strftime('%d %b') }} to {{ d.end_date.strftime('%d %b %Y') }}.</p>
+          <p>{{ d.filled }} of {{ d.slots }} places filled, {{ d.applied }} waiting for a decision.</p></div>
+        <div class="row-side"><a class="btn btn-primary" href="{{ url_for('official_duty', did=d.id) }}">Open</a></div>
+      </article>
+    {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h2>Post a duty</h2>
+    <form class="form" method="post" action="{{ url_for('official_create') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field"><label for="title">Title</label><input id="title" name="title" maxlength="150" required></div>
+      <div class="field"><label for="description">What the person will do</label><textarea id="description" name="description" rows="4" minlength="10" maxlength="3000" required></textarea></div>
+      <div class="field"><label for="track">Kind of work</label>
+        <select id="track" name="track">{% for k, v in TRACKS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="state">State</label>
+        <select id="state" name="state" required><option value="">Choose one</option>{% for s in STATES %}<option>{{ s }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="district">District</label><input id="district" name="district" required></div>
+      <div class="field"><label for="start_date">First day</label><input id="start_date" name="start_date" type="date" required></div>
+      <div class="field"><label for="end_date">Last day</label><input id="end_date" name="end_date" type="date" required></div>
+      <div class="field"><label for="slots">People needed</label><input id="slots" name="slots" type="number" min="1" max="5000" required></div>
+      <div class="field"><label for="pay_per_day">Pay per day in rupees</label><input id="pay_per_day" name="pay_per_day" type="number" min="0" max="20000" value="0" required></div>
+      <div class="field"><label for="min_age">Youngest age</label><input id="min_age" name="min_age" type="number" min="18" max="70" value="18"></div>
+      <div class="field"><label for="max_age">Oldest age</label><input id="max_age" name="max_age" type="number" min="18" max="70" value="60"></div>
+      <fieldset>
+        <legend>Degrees accepted</legend>
+        <p class="hint">Leave all unticked to accept any bachelor's degree.</p>
+        {% for dg in DEGREES %}<label class="pick"><input type="checkbox" name="eligible_degrees" value="{{ dg }}"> {{ dg }}</label>{% endfor %}
+      </fieldset>
+      <button class="btn btn-primary" type="submit">Post duty</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

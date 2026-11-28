@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Your dashboard{% endblock %}
+{% block page %}dashboard{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <h1>Hello, {{ current_user.full_name.split()[0] }}</h1>
+    <p class="lead">
+      {% if current_user.status == 'under_review' %}A reviewer is checking your documents.
+      {% elif current_user.status == 'rejected' %}Your documents need another look.
+      {% elif current_user.status == 'verified' %}You are verified. Here is where you stand for each kind of work.
+      {% elif current_user.status == 'removed' %}Your account has been removed after a review.
+      {% else %}Your account is on hold.{% endif %}
+    </p>
+  </div>
+</section>
+
+<div class="wrap">
+{% if current_user.status == 'under_review' %}
+  <div class="notice">
+    <h2>Documents under review</h2>
+    <p>This usually takes one to two working days. We will email you the moment a decision is made. You cannot take a test until you are verified.</p>
+  </div>
+
+{% elif current_user.status == 'rejected' %}
+  <div class="notice notice-warn">
+    <h2>What to fix</h2>
+    <p>{{ profile.review_note or 'The reviewer could not match your documents.' }}</p>
+    <form method="post" action="{{ url_for('resubmit') }}" enctype="multipart/form-data" class="form tight">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field"><label for="id_doc">New ID photo or scan (optional)</label><input id="id_doc" name="id_doc" type="file" accept="image/jpeg,image/png,application/pdf" data-maxmb="2"></div>
+      <div class="field"><label for="degree_doc">New degree certificate (optional)</label><input id="degree_doc" name="degree_doc" type="file" accept="image/jpeg,image/png,application/pdf" data-maxmb="2"></div>
+      <div class="field"><label for="selfie_file">New selfie holding your ID (optional)</label><input id="selfie_file" name="selfie_file" type="file" accept="image/jpeg,image/png" data-maxmb="2"></div>
+      <button class="btn btn-primary" type="submit">Send for review again</button>
+    </form>
+  </div>
+
+{% elif current_user.status in ('removed', 'suspended') %}
+  <div class="notice notice-warn">
+    <h2>Account {{ current_user.status }}</h2>
+    {% if flag %}
+      <p><b>Reason recorded:</b> {{ flag.reason }}</p>
+      {% if flag.appeal_text %}
+        <p>
+          {% if flag.appeal_decision == 'upheld' %}Your appeal was reviewed and the decision stands.
+          {% else %}Your appeal was sent on {{ flag.appeal_at.strftime('%d %b %Y') }}. An administrator will decide.{% endif %}
+        </p>
+      {% else %}
+        <form method="post" action="{{ url_for('appeal') }}" class="form tight">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <div class="field"><label for="appeal_text">Tell us your side</label>
+            <textarea id="appeal_text" name="appeal_text" rows="5" minlength="20" maxlength="1000" required></textarea></div>
+          <button class="btn btn-primary" type="submit">Send appeal</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+
+{% else %}
+  {% for p in progress %}
+  <section class="track">
+    <header class="track-head">
+      <h2>{{ p.label }}</h2>
+      <span class="chip chip-{{ ['idle','info','info','ok'][p.stage] }}">{{ STAGES[p.stage] if p.stage < 3 else 'Certified' }}</span>
+    </header>
+
+    <ol class="stepper" aria-label="Progress for {{ p.label }}">
+      {% for s in STAGES %}
+        <li class="{{ 'done' if loop.index0 < p.stage or p.stage == 3 else ('now' if loop.index0 == p.stage else '') }}">{{ s }}</li>
+      {% endfor %}
+    </ol>
+
+    {% if p.stage == 0 %}
+      {% if p.open_attempt %}
+        <p>You have a test in progress.</p>
+        <a class="btn btn-primary" href="{{ url_for('take_test', attempt_id=p.open_attempt.id) }}">Continue the test</a>
+      {% elif p.test and p.attempts_left > 0 %}
+        <p>{{ p.test.num_questions }} questions, {{ p.test.duration_min }} minutes, pass mark {{ p.test.pass_percent }}%. You have {{ p.attempts_left }} attempt{{ 's' if p.attempts_left != 1 }} left. Stay on the test page: leaving it is recorded.</p>
+        {% if p.last %}<p class="muted">Last attempt: {{ p.last.status }}{% if p.last.percent is not none %}, {{ '%g'|format(p.last.percent) }}%{% endif %}.</p>{% endif %}
+        <form method="post" action="{{ url_for('start_test', test_id=p.test.id) }}" data-confirm="Start the timed test now? The clock cannot be paused.">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="btn btn-primary" type="submit">Start the test</button>
+        </form>
+      {% else %}
+        <p>You have used all attempts for this test. Contact the helpdesk if you think this is a mistake.</p>
+      {% endif %}
+    {% elif p.stage == 1 %}
+      <p>You passed with {{ '%g'|format(p.last.percent) if p.last and p.last.percent is not none else '' }}%. The administrators shortlist the top scorers for training. You will be emailed if you are chosen.</p>
+    {% elif p.stage == 2 %}
+      <p>You are shortlisted (rank {{ p.selection.rank_no }}).
+        {% if p.enrolled %}Your training: <b>{{ p.enrolled.title }}</b> at {{ p.enrolled.location }} on {{ p.enrolled.starts_on.strftime('%d %b %Y') }}.
+        {% else %}A trainer will enrol you in the next batch.{% endif %}</p>
+    {% else %}
+      <p>Certified until {{ p.cert.expires_at.strftime('%d %b %Y') }}.</p>
+      <div class="actions"><a class="btn btn-primary" href="{{ url_for('duties') }}">Find duties</a><a class="btn btn-ghost" href="{{ url_for('id_card') }}">Open my digital ID</a></div>
+    {% endif %}
+  </section>
+  {% else %}
+    <p>You have not chosen any kind of work yet.</p>
+  {% endfor %}
+
+  <aside class="notice notice-quiet">
+    <h2>Your registered details</h2>
+    <dl class="kv">
+      <div><dt>Degree</dt><dd>{{ profile.degree_type }}, {{ profile.degree_subject }}</dd></div>
+      <div><dt>University</dt><dd>{{ profile.university }} ({{ profile.passing_year }})</dd></div>
+      <div><dt>ID on file</dt><dd>{{ ID_TYPES[profile.id_type] }} ending {{ profile.id_last4 }}</dd></div>
+      <div><dt>Location</dt><dd>{{ profile.district }}, {{ profile.state }}</dd></div>
+    </dl>
+  </aside>
+{% endif %}
+</div>
+{% endblock %}

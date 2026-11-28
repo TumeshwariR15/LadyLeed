@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Open duties{% endblock %}
+{% block page %}duties{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><h1>Open duties</h1>
+  <p class="lead">Only duties that match your certificate are shown.</p></div></section>
+<div class="wrap">
+  {% if not certified %}
+    <div class="notice"><h2>Finish certification first</h2>
+      <p>Duties open once a trainer certifies you. Check your progress on the <a href="{{ url_for('dashboard') }}">dashboard</a>.</p></div>
+  {% elif not duties %}
+    <div class="notice"><h2>No open duties right now</h2><p>New duties appear here as officials post them.</p></div>
+  {% endif %}
+
+  <div class="rows">
+  {% for d in duties %}
+    <article class="row">
+      <div class="row-main">
+        <h2>{{ d.title }}</h2>
+        <p>{{ d.description }}</p>
+        <dl class="kv kv-inline">
+          <div><dt>Work</dt><dd>{{ TRACKS[d.track] }}</dd></div>
+          <div><dt>Place</dt><dd>{{ d.district }}, {{ d.state }}</dd></div>
+          <div><dt>Dates</dt><dd>{{ d.start_date.strftime('%d %b') }} to {{ d.end_date.strftime('%d %b %Y') }}</dd></div>
+          <div><dt>Pay</dt><dd>{% if d.pay_per_day %}Rs {{ d.pay_per_day }} per day{% else %}As per department{% endif %}</dd></div>
+          <div><dt>Places</dt><dd>{{ d.slots - d.filled }} of {{ d.slots }} left</dd></div>
+          <div><dt>Posted by</dt><dd>{{ d.official_name }}</dd></div>
+        </dl>
+      </div>
+      <div class="row-side">
+        {% if d.my_status == 'applied' %}<span class="chip chip-info">Applied</span>
+        {% elif d.my_status == 'assigned' %}<span class="chip chip-ok">Assigned to you</span>
+        {% elif d.my_status == 'completed' %}<span class="chip chip-ok">Completed</span>
+        {% elif d.blocked %}<span class="chip chip-idle">{{ d.blocked }}</span>
+        {% else %}
+          <form method="post" action="{{ url_for('apply_duty', duty_id=d.id) }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="btn btn-primary" type="submit">Apply</button>
+          </form>
+        {% endif %}
+      </div>
+    </article>
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}

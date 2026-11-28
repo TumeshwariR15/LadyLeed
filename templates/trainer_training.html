@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ t.title }}{% endblock %}
+{% block page %}training{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><h1>{{ t.title }}</h1>
+  <p class="lead">{{ TRACKS[t.track] }} at {{ t.location }} on {{ t.starts_on.strftime('%d %b %Y') }}. {{ free }} places left.</p></div></section>
+<div class="wrap stack">
+
+  <section>
+    <h2>Shortlisted candidates ready to enrol</h2>
+    {% if not candidates %}<p class="muted">No one is waiting for this kind of work.</p>{% else %}
+    <form method="post" action="{{ url_for('trainer_enroll', tid=t.id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="table-wrap"><table>
+        <thead><tr><th><input type="checkbox" data-all aria-label="Select all"></th><th>Rank</th><th>Candidate</th><th>Score</th><th>Place</th></tr></thead>
+        <tbody>
+        {% for c in candidates %}
+          <tr><td><input type="checkbox" name="user_ids" value="{{ c.id }}" aria-label="Select {{ c.full_name }}"></td>
+              <td>{{ c.rank_no }}</td><td>{{ c.full_name }}</td><td>{{ '%g'|format(c.score_percent) }}%</td><td>{{ c.district }}, {{ c.state }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      <button class="btn btn-primary" type="submit">Enrol selected</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Enrolled</h2>
+    {% if not enrolled %}<p class="muted">Nobody enrolled yet.</p>{% else %}
+    <form method="post" action="{{ url_for('trainer_result', tid=t.id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="table-wrap"><table>
+        <thead><tr><th><input type="checkbox" data-all aria-label="Select all"></th><th>Candidate</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for e in enrolled %}
+          <tr><td>{% if e.status == 'enrolled' %}<input type="checkbox" name="user_ids" value="{{ e.id }}" aria-label="Select {{ e.full_name }}">{% endif %}</td>
+              <td>{{ e.full_name }}</td><td><span class="chip chip-{{ 'ok' if e.status == 'completed' else ('idle' if e.status == 'failed' else 'info') }}">{{ e.status|capitalize }}</span></td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      <label class="pick"><input type="checkbox" name="responsibility"> I attended and assessed these candidates, and I take responsibility for certifying them.</label>
+      <div class="actions">
+        <button class="btn btn-primary" name="action" value="certify" type="submit" data-confirm="Certify the selected candidates? Your name is recorded against each one.">Certify selected</button>
+        <button class="btn btn-ghost" name="action" value="fail" type="submit">Mark as not completed</button>
+      </div>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

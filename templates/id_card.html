@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}My digital ID{% endblock %}
+{% block page %}idcard{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap narrow"><h1>My digital ID</h1>
+  <p class="lead">Show this at the duty location. Officials scan the code to confirm you are certified.</p></div></section>
+<div class="wrap narrow">
+  <article class="passport passport-live">
+    <div class="passport-top">
+      <span class="passport-brand">SaarthiSeva</span>
+      <span class="passport-no">{{ card_no }}</span>
+    </div>
+    <div class="passport-body">
+      <div class="avatar">{{ current_user.full_name.split()[0][0] }}{{ current_user.full_name.split()[-1][0] if current_user.full_name.split()|length > 1 }}</div>
+      <div>
+        <p class="p-name">{{ current_user.full_name }}</p>
+        {% for c in certs %}
+          <p class="p-line">{{ TRACKS[c.track] }}, valid until {{ c.expires_at.strftime('%d %b %Y') }}</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="passport-perf"></div>
+    <div class="passport-bottom">
+      {% if qr %}<div class="qr-live">{{ qr|safe }}</div>{% else %}<p class="break">{{ url }}</p>{% endif %}
+      <p>Carry your original photo ID too. Officials will compare it with this card.</p>
+    </div>
+    <div class="stamp stamp-static">Certified</div>
+  </article>
+  <div class="actions"><button class="btn btn-ghost" type="button" data-print>Print this card</button></div>
+</div>
+{% endblock %}

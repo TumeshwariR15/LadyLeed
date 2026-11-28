@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, select, check %}
+{% block title %}Register{% endblock %}
+{% block page %}register{% endblock %}
+{% block content %}
+{% set chosen = form.getlist('tracks') if form.getlist else [] %}
+<section class="page-head">
+  <div class="wrap narrow">
+    <h1>Register as a graduate</h1>
+    <p class="lead">Four short steps. Have your ID card and degree certificate ready, and use your own email and mobile number.</p>
+  </div>
+</section>
+
+<div class="wrap narrow">
+  {% if errors.form %}<p class="flash flash-error">{{ errors.form }}</p>{% endif %}
+  {% if errors and not errors.form %}<p class="flash flash-error" role="alert">Some details need fixing. They are marked below.</p>{% endif %}
+
+  <form id="reg-form" class="form wizard" method="post" enctype="multipart/form-data" novalidate autocomplete="on">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <ol class="progress" aria-label="Registration steps">
+      <li data-dot>Account</li><li data-dot>Place and work</li><li data-dot>Degree and ID</li><li data-dot>Selfie and consent</li>
+    </ol>
+
+    <fieldset class="step" data-step>
+      <legend>Your account</legend>
+      {{ field('full_name', 'Full name', form, errors, hint='Exactly as printed on your ID card.', attrs='autocomplete="name" required') }}
+      {{ field('email', 'Email address', form, errors, type='email', attrs='autocomplete="email" required') }}
+      {{ field('phone', 'Mobile number', form, errors, type='tel', hint='10 digits. A code will be sent here.', attrs='autocomplete="tel-national" inputmode="numeric" required') }}
+      {{ field('dob', 'Date of birth', form, errors, type='date', attrs='autocomplete="bday" required') }}
+      {{ field('password', 'Password', form, errors, type='password', attrs='autocomplete="new-password" required minlength="10"') }}
+      <div class="meter" data-meter aria-live="polite"><span></span><small>Use 10 or more characters with upper and lower case, a number and a symbol.</small></div>
+      {{ field('password2', 'Repeat password', form, errors, type='password', attrs='autocomplete="new-password" required') }}
+    </fieldset>
+
+    <fieldset class="step" data-step>
+      <legend>Where you live and the work you want</legend>
+      {{ select('state', 'State or union territory', STATES, form, errors) }}
+      {{ field('district', 'District', form, errors, attrs='required') }}
+      {{ field('pincode', 'PIN code', form, errors, attrs='inputmode="numeric" maxlength="6" required') }}
+      {{ field('languages', 'Languages you read and speak', form, errors, hint='For example: Hindi, English, Marathi', attrs='required') }}
+      <div class="field{% if errors.tracks %} has-error{% endif %}">
+        <span class="label">Work you want to do</span>
+        {% for key, label in TRACKS.items() %}
+          <label class="pick"><input type="checkbox" name="tracks" value="{{ key }}" {% if key in chosen %}checked{% endif %}> {{ label }}</label>
+        {% endfor %}
+        {% if errors.tracks %}<small class="err" role="alert">{{ errors.tracks }}</small>{% endif %}
+      </div>
+    </fieldset>
+
+    <fieldset class="step" data-step>
+      <legend>Your degree and identity</legend>
+      {{ select('degree_type', 'Bachelor\'s degree', DEGREES, form, errors) }}
+      {{ field('degree_subject', 'Main subject', form, errors, attrs='required') }}
+      {{ field('university', 'University or college', form, errors, attrs='required') }}
+      {{ field('passing_year', 'Year you passed', form, errors, type='number', attrs='min="1995" max="2100" required') }}
+      {{ field('enrollment_no', 'Enrolment or roll number', form, errors, hint='Printed on your degree certificate or marksheet.', attrs='required') }}
+      {{ select('id_type', 'ID you will upload', ID_TYPES.items()|list, form, errors) }}
+      {{ field('id_number', 'ID number', form, errors, hint='We keep only the last 4 digits. The rest is converted to a one-way code.', attrs='autocomplete="off" required') }}
+      <div class="field{% if errors.id_doc %} has-error{% endif %}">
+        <label for="id_doc">Photo or scan of your ID</label>
+        <input id="id_doc" name="id_doc" type="file" accept="image/jpeg,image/png,application/pdf" data-maxmb="2">
+        <small class="hint">JPG, PNG or PDF, up to 2 MB. All four corners visible, text readable.</small>
+        {% if errors.id_doc %}<small class="err" role="alert">{{ errors.id_doc }}</small>{% endif %}
+      </div>
+      <div class="field{% if errors.degree_doc %} has-error{% endif %}">
+        <label for="degree_doc">Photo or scan of your degree certificate</label>
+        <input id="degree_doc" name="degree_doc" type="file" accept="image/jpeg,image/png,application/pdf" data-maxmb="2">
+        <small class="hint">JPG, PNG or PDF, up to 2 MB.</small>
+        {% if errors.degree_doc %}<small class="err" role="alert">{{ errors.degree_doc }}</small>{% endif %}
+      </div>
+    </fieldset>
+
+    <fieldset class="step" data-step>
+      <legend>Selfie with your ID, then confirm</legend>
+      <div class="field{% if errors.selfie %} has-error{% endif %}">
+        <p class="hint">Hold your ID card next to your face, with both clearly visible. A reviewer will compare it with your documents.</p>
+        <div class="camera" data-camera>
+          <video autoplay playsinline muted hidden></video>
+          <img alt="Your selfie preview" hidden>
+          <canvas hidden></canvas>
+          <div class="camera-actions">
+            <button type="button" class="btn btn-ghost" data-open>Open camera</button>
+            <button type="button" class="btn btn-primary" data-snap hidden>Take photo</button>
+            <button type="button" class="btn btn-ghost" data-retake hidden>Retake</button>
+          </div>
+          <input type="hidden" name="selfie_data" id="selfie_data">
+        </div>
+        <details class="alt-upload">
+          <summary>Camera not working? Upload a photo instead</summary>
+          <input id="selfie_file" name="selfie_file" type="file" accept="image/jpeg,image/png" data-maxmb="2">
+        </details>
+        {% if errors.selfie %}<small class="err" role="alert">{{ errors.selfie }}</small>{% endif %}
+      </div>
+      {{ check('declare_true', 'I declare that every detail and document I have given is true and belongs to me.', form, errors) }}
+      {{ check('consent_data', 'I agree that SaarthiSeva may store and review my documents to verify my identity and degree.', form, errors) }}
+    </fieldset>
+
+    <div class="wizard-nav">
+      <button type="button" class="btn btn-ghost" data-prev hidden>Back</button>
+      <button type="button" class="btn btn-primary" data-next>Continue</button>
+      <button type="submit" class="btn btn-accent" data-submit>Create my account</button>
+    </div>
+    <p class="fine">Already registered? <a href="{{ url_for('login') }}">Log in</a>.</p>
+  </form>
+</div>
+{% endblock %}
