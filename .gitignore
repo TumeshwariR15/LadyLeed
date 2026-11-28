@@ -1,0 +1,5 @@
+.env
+private_uploads/*
+!private_uploads/.gitkeep
+__pycache__/
+*.pyc
